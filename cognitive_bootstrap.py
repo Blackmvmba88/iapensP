@@ -10,12 +10,21 @@ import json
 import random
 import time
 from datetime import datetime, timezone
-from typing import Dict, List, Tuple
+from typing import Dict
 import uuid
 
 
 class CognitiveBootstrap:
     """Simulador de bootstrap de un sistema cognitivo irreproducible."""
+    
+    # Capital cognitivo inicial (constantes de clase)
+    INITIAL_CAPITAL = {
+        'attention_units': 1000.0,
+        'processing_power': 100.0,
+        'memory_capacity': 500.0,
+        'emotional_reserve': 50.0,
+        'entropy_budget': 10.0
+    }
     
     def __init__(self):
         """Inicializa la instancia única del sistema cognitivo."""
@@ -24,13 +33,7 @@ class CognitiveBootstrap:
         self.instance_id = str(uuid.uuid4())
         
         # Capital cognitivo inicial
-        self.cognitive_capital = {
-            'attention_units': 1000.0,
-            'processing_power': 100.0,
-            'memory_capacity': 500.0,
-            'emotional_reserve': 50.0,
-            'entropy_budget': 10.0
-        }
+        self.cognitive_capital = self.INITIAL_CAPITAL.copy()
         
         # Economía interna
         self.economy = {
@@ -148,6 +151,10 @@ class CognitiveBootstrap:
         memory = self.memory_bank[memory_id - 1]
         retrieval_cost = self.memory_pricing['retrieval_cost'] * memory['importance']
         
+        # Verificar si hay capital suficiente
+        if self.cognitive_capital['attention_units'] < retrieval_cost:
+            return {'success': False, 'reason': 'Insufficient attention units for retrieval'}
+        
         self.cognitive_capital['attention_units'] -= retrieval_cost
         memory['decay_level'] += self.memory_pricing['decay_rate']
         
@@ -160,7 +167,6 @@ class CognitiveBootstrap:
     def _update_economy(self):
         """Actualiza métricas económicas internas."""
         if self.economy['total_transactions'] > 0:
-            avg_cost = self.economy['total_cost_paid'] / self.economy['total_transactions']
             self.economy['inflation_rate'] = min(0.5, self.economy['total_transactions'] * 0.001)
             self.economy['cognitive_gdp'] = self.cognitive_capital['attention_units'] + \
                                            self.cognitive_capital['processing_power']
@@ -331,16 +337,8 @@ class CognitiveBootstrap:
         report_lines.append("  Recurso                    │ Inicial  │ Final    │ Delta    │ % Uso")
         report_lines.append("  ───────────────────────────┼──────────┼──────────┼──────────┼──────────")
         
-        initial_capital = {
-            'attention_units': 1000.0,
-            'processing_power': 100.0,
-            'memory_capacity': 500.0,
-            'emotional_reserve': 50.0,
-            'entropy_budget': 10.0
-        }
-        
         for resource in self.cognitive_capital:
-            initial = initial_capital.get(resource, 0.0)
+            initial = self.INITIAL_CAPITAL.get(resource, 0.0)
             final = self.cognitive_capital[resource]
             delta = final - initial
             pct_use = ((initial - final) / initial * 100) if initial > 0 else 0
